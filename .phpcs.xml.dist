@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+	What the local check's PHPCS step (scripts/check.sh phpcs) checks: the WordPress coding
+	standards' WordPress-Core, on the classes. The older procedural files
+	don't follow the standards yet, and the classes excluded below have errors still (mostly loose
+	comparisons and Yoda conditions, which can't be changed without checking what each one does).
+	Take a file off the list once it passes. npm run phpcs names its standard on the command line,
+	so it checks whatever files it is given, ignoring this file.
+-->
+<ruleset name="Sermon Browser">
+	<arg name="extensions" value="php"/>
+	<arg value="s"/>
+
+	<file>sb-includes/classes</file>
+
+	<exclude-pattern>sb-includes/classes/class-admin-bar\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-bible\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-filters\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-page-head\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-plugin\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-podcast\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/class-shortcode\.php</exclude-pattern>
+	<exclude-pattern>sb-includes/classes/widgets/class-popular\.php</exclude-pattern>
+
+	<rule ref="WordPress-Core"/>
+</ruleset>

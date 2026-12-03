@@ -1,6 +1,7 @@
 {
 	"core": null,
 	"phpVersion": "8.3",
+	"mariadbVersion": "11.8",
 	"port": 8891,
 	"testsEnvironment": false,
 	"plugins": [

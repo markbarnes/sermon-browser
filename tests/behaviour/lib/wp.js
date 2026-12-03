@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath( new URL( '../../..', import.meta.url ) );
-export const SITE = 'http://localhost:8891';
+// The check (scripts/check.sh wp-tests) runs a test site of its own on another port.
+export const SITE = process.env.SB_TEST_SITE || 'http://localhost:8891';
 
 /**
  * Runs a WP-CLI command on the test site and returns its output.

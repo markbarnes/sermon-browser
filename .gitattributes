@@ -14,3 +14,6 @@
 /tests export-ignore
 /CHANGELOG.md export-ignore
 /.wordpress-org export-ignore
+/.phpcs.xml.dist export-ignore
+/.dev-tools export-ignore
+/scripts export-ignore

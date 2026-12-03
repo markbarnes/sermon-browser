@@ -1,0 +1,23 @@
+# sermon-browser's settings for dev-tools (see "The repository's settings" in dev-tools' README.md,
+# and "The local check and code review" in README.md).
+
+# check <name> <command>: run by the local check, in order, in a clean copy of what is checked.
+# The PHP steps run the copy's own scripts/check.sh, so a change to a step is checked by itself.
+check shell dev-tools lint-shell
+# php -l in PHP 7.4 and the newest PHP, and PHPCS on the classes (.phpcs.xml.dist), each in
+# Docker, so in its turn in dev-tools' Docker queue: one step that uses Docker at a time on this Mac.
+check-docker php-lint scripts/check.sh php-lint
+check-docker phpcs scripts/check.sh phpcs
+# The behaviour and PHPUnit tests against a wp-env test site of the check's own (MariaDB 11.8, as
+# on Hostinger): a few minutes, after the others, in the Docker queue, never on a quick check
+# (FH_CHECK_QUICK=1), and after the push when one branch is pushed.
+check-slow wp-tests scripts/check.sh wp-tests
+# A branch that changes only these changes nothing the tests test, so they are skipped.
+doc-paths *.md readme.txt .wordpress-org/* .dev-tools/review-rules.md
+slow-label WordPress tests
+
+# review-doc <path> [<glob>...]: also sent to the reviewers, beside README.md, when the change
+# touches a path the document names, or one matching a glob. docs/ and AGENTS.md are kept out of
+# git, so they can't be sent. readme.txt is WordPress's readme: its header (Requires PHP, Stable
+# tag) has to agree with sermon.php's.
+review-doc readme.txt sermon.php

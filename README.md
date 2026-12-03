@@ -28,7 +28,7 @@ Requires Docker and Node; npm is only used for development (wp-env and the tests
 
 - `npm start` runs WordPress with this plugin at http://localhost:8890 (admin: `admin` / `password`), on PHP 8.3 with debug logging to `wp-content/debug.log`. `npm stop` stops it.
 - `npm run lint` checks every PHP file's syntax.
-- `npm run phpcs -- <files>` checks files against the WordPress Coding Standards (the classes in `sb-includes/classes/` follow them; the older procedural files don't yet), and `npm run phpcbf -- <files>` fixes what it can. They run in the test site's CLI container with the Composer packages `npm run test:unit` installs.
+- `npm run phpcs -- <files>` checks files against the WordPress Coding Standards (most classes in `sb-includes/classes/` follow them, all but those `.phpcs.xml.dist` lists; the older procedural files don't yet), and `npm run phpcbf -- <files>` fixes what it can. They run in the test site's CLI container with the Composer packages `npm run test:unit` installs.
 - Run WP-CLI with `npx wp-env run cli wp <command>`, or on the test site `npx wp-env run --config=.wp-env.tests.json cli wp <command>`.
 - WordPress.org's [Plugin Check](https://wordpress.org/plugins/plugin-check/): install it once with `npx wp-env run cli wp plugin install plugin-check --activate`, then run `npx wp-env run cli wp plugin check sermon-browser`. It checks the whole folder, so ignore what it reports in `tests/`, dotfiles and other files the zip leaves out.
 
@@ -72,6 +72,19 @@ npx wp-env start --config=.wp-env.tests.json --xdebug=coverage && npm run test:c
 ```
 
 `tests/mu-plugins/sb-test-coverage.php` records the plugin lines each request runs, and `tests/coverage/run.js` merges them into `coverage/summary.md` (lines covered per file, functions never or partly run) and `coverage/files/`, the source with uncovered lines marked `!!`. Pass test files to `npm run test:coverage --` to cover only those. Xdebug roughly doubles the time the tests take; `npm start` turns it off again (restarting takes a couple of minutes either way).
+
+## The local check and code review
+
+Checks and code review run on the maintainer's Mac through [dev-tools](https://github.com/markbarnes/dev-tools) (its README covers how they work); this repository keeps only its settings, `.dev-tools/config` and `.dev-tools/review-rules.md`, and `scripts/check.sh`, which runs the steps. Run `dev-tools install-hooks` once in a clone to turn on the hooks: before each push, `dev-tools check` checks the branch merged into `main`, in a clean copy, and stops a push that fails; after the push, the two reviewers review an open pull request.
+
+The check's steps, all needing only Docker and Node:
+
+- `shell`: `bash -n` and shellcheck on the shell scripts.
+- `php-lint`: `php -l` on every PHP file, in PHP 7.4 (the plugin's minimum) and in the newest PHP.
+- `phpcs`: PHPCS with WordPress-Core on the classes in `sb-includes/classes/` that pass so far (`.phpcs.xml.dist` lists those that don't yet).
+- `wp-tests` (a few minutes, so a slow check, skipped on a quick one): `npm test` and `npm run test:unit` against a wp-env test site of the check's own, run from a copy in `.git/sermon-browser-check/sermon-browser` and served at http://localhost:8893, so it runs beside `npm start`'s sites and reuses its environment from one check to the next. The tests read the site's address from `SB_TEST_SITE` (default http://localhost:8891).
+
+The wp-env sites use MariaDB 11.8 (`mariadbVersion`), as Hostinger does. A site made before that used MariaDB's newest LTS at the time; if that was newer than 11.8 (12.3 by December 2026), its database won't start on 11.8, as MariaDB can't go back a version on the same data. First keep an older development site, its content and uploads as they are, by putting `"mariadbVersion": "lts"` in `.wp-env.override.json`. Then make the test site again, as it holds nothing to keep (the tests reseed it): `npx wp-env destroy --config=.wp-env.tests.json`, then `npm start`.
 
 ## Security model
 
