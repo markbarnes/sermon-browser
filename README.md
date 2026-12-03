@@ -84,7 +84,14 @@ The check's steps, all needing only Docker and Node:
 - `phpcs`: PHPCS with WordPress-Core on the classes in `sb-includes/classes/` that pass so far (`.phpcs.xml.dist` lists those that don't yet).
 - `wp-tests` (a few minutes, so a slow check, skipped on a quick one): `npm test` and `npm run test:unit` against a wp-env test site of the check's own, run from a copy in `.git/sermon-browser-check/sermon-browser` and served at http://localhost:8893, so it runs beside `npm start`'s sites and reuses its environment from one check to the next. The tests read the site's address from `SB_TEST_SITE` (default http://localhost:8891).
 
-The wp-env sites use MariaDB 11.8 (`mariadbVersion`), as Hostinger does. A site made before that used MariaDB's newest LTS at the time; if that was newer than 11.8 (12.3 by December 2026), its database won't start on 11.8, as MariaDB can't go back a version on the same data. Then make the site again with `npm run destroy` and `npm start`, which deletes its database: first export anything worth keeping with `npx wp-env run cli wp db export` (with the old version still running, so before pulling this change). The test site is reseeded by the tests, so it holds nothing to keep.
+The wp-env sites use MariaDB 11.8 (`mariadbVersion`), as Hostinger does. A site made before that used MariaDB's newest LTS at the time; if that was newer than 11.8 (12.3 by December 2026), its database won't start on 11.8, as MariaDB can't go back a version on the same data. Make such a site again with `npm run destroy` and `npm start`. Destroying deletes its database and wp-env's copy of WordPress, so to keep the development site's content, first export it into the clone (git ignores `*.sql` at the top):
+
+1. Put `{ "mariadbVersion": "lts" }` in `.wp-env.override.json` (merged with any other override settings) and run `npm start`, so the old database runs again.
+2. `npx wp-env run cli --env-cwd=wp-content/plugins/sermon-browser wp db export dev-site.sql`
+3. Take `mariadbVersion` out of `.wp-env.override.json`, then `npm run destroy` and `npm start`.
+4. `npx wp-env run cli --env-cwd=wp-content/plugins/sermon-browser wp db import dev-site.sql`, and delete `dev-site.sql`.
+
+The test site is reseeded by the tests, so it holds nothing to keep.
 
 ## Security model
 
