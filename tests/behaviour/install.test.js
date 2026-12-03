@@ -67,7 +67,9 @@ describe( 'installing', () => {
 		await php( "$dir = ABSPATH . 'wp-content/uploads/sermons/'; foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST ) as $file ) { $file->isDir() ? rmdir( $file->getPathname() ) : unlink( $file->getPathname() ); } rmdir( $dir ); return true;" );
 		assert.equal( await uploadFolder(), false );
 		await php( "require_once ABSPATH . 'wp-admin/includes/plugin.php'; activate_plugin( 'sermon-browser/sermon.php' ); return true;" );
-		await admin.html( '/wp-admin/' );
+		// Not the dashboard: on a new site its first visit saves a Quick Draft, and the plugin's
+		// save_post hook then points the podcast URL at the sermons page.
+		await admin.html( '/wp-admin/plugins.php' );
 	} );
 
 	it( 'creates the tables with sample preachers, series and services and the books of the Bible', async () => {
