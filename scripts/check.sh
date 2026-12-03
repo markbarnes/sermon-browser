@@ -62,11 +62,15 @@ wp-tests)
         --exclude=/.wp-env.tests.override.json ./ "$site/"
     cd "$site"
     printf '{ "port": 8893 }\n' > .wp-env.tests.override.json
-    if ! cmp -s package-lock.json node_modules/.check-lock 2> /dev/null; then
+    # node_modules is made again when package.json or package-lock.json changes, so that npm ci
+    # still fails here when the two disagree, as it would on a clean clone.
+    if ! cat package.json package-lock.json | cmp -s - node_modules/.check-lock 2> /dev/null; then
         npm ci --no-audit --no-fund
-        cp package-lock.json node_modules/.check-lock
+        cat package.json package-lock.json > node_modules/.check-lock
     fi
-    trap 'npx wp-env stop --config=.wp-env.tests.json > /dev/null 2>&1 || true' EXIT
+    # The site is stopped however the step ends; a stop that fails is said, not hidden, though the
+    # step's result is the tests' (the next check's start takes the site as it finds it).
+    trap 'npx wp-env stop --config=.wp-env.tests.json > /dev/null 2>&1 || echo "Warning: wp-env could not stop the check'"'"'s site (port 8893)." >&2' EXIT
     npx wp-env start --config=.wp-env.tests.json
     SB_TEST_SITE=http://localhost:8893 npm test
     npm run test:unit

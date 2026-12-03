@@ -1,5 +1,5 @@
 # sermon-browser's settings for dev-tools (see "The repository's settings" in dev-tools' README.md,
-# and "The local check" in README.md).
+# and "The local check and code review" in README.md).
 
 # check <name> <command>: run by the local check, in order, in a clean copy of what is checked.
 # The PHP steps run the copy's own scripts/check.sh, so a change to a step is checked by itself.
