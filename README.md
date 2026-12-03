@@ -84,7 +84,7 @@ The check's steps, all needing only Docker and Node:
 - `phpcs`: PHPCS with WordPress-Core on the classes in `sb-includes/classes/` that pass so far (`.phpcs.xml.dist` lists those that don't yet).
 - `wp-tests` (a few minutes, so a slow check, skipped on a quick one): `npm test` and `npm run test:unit` against a wp-env test site of the check's own, run from a copy in `.git/sermon-browser-check/sermon-browser` and served at http://localhost:8893, so it runs beside `npm start`'s sites and reuses its environment from one check to the next. The tests read the site's address from `SB_TEST_SITE` (default http://localhost:8891).
 
-The wp-env sites use MariaDB 11.8 (`mariadbVersion`), as Hostinger does. A site made before that used MariaDB's newest LTS at the time; if that was newer than 11.8 (12.3 by December 2026), its database won't start on 11.8, as MariaDB can't go back a version on the same data. The test site holds nothing to keep (the tests reseed it), so make it again with `npx wp-env destroy --config=.wp-env.tests.json` and `npm start`. Keep an older development site, its content and uploads as they are, by putting `"mariadbVersion": "lts"` in `.wp-env.override.json`.
+The wp-env sites use MariaDB 11.8 (`mariadbVersion`), as Hostinger does. A site made before that used MariaDB's newest LTS at the time; if that was newer than 11.8 (12.3 by December 2026), its database won't start on 11.8, as MariaDB can't go back a version on the same data. First keep an older development site, its content and uploads as they are, by putting `"mariadbVersion": "lts"` in `.wp-env.override.json`. Then make the test site again, as it holds nothing to keep (the tests reseed it): `npx wp-env destroy --config=.wp-env.tests.json`, then `npm start`.
 
 ## Security model
 
