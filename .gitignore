@@ -6,4 +6,3 @@ node_modules/
 /coverage/
 /vendor/
 .phpunit.result.cache
-/*.sql
