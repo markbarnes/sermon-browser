@@ -13,9 +13,17 @@
  *   validated first, as WordPress would, so tests can check that the plugin
  *   refuses private addresses.
  * - Every request is logged in the sb_test_http_log option, which the seed clears.
+ * - The update checks an admin page starts (at most once every 12 hours) are
+ *   unhooked: WordPress turns a failed HTTPS check into a PHP warning, so the
+ *   first run more than 12 hours after the last would fail the debug log tests.
  *
  * Mapped into wp-content/mu-plugins of the wp-env test site by .wp-env.json.
  */
+
+// wp-includes/update.php hooks these before mu-plugins load.
+remove_action( 'admin_init', '_maybe_update_core' );
+remove_action( 'admin_init', '_maybe_update_plugins' );
+remove_action( 'admin_init', '_maybe_update_themes' );
 
 add_filter(
 	'pre_http_request',
