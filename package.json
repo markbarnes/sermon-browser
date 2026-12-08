@@ -15,6 +15,11 @@
 		"zip": "git archive --format=zip --prefix=sermon-browser/ -o sermon-browser.zip HEAD"
 	},
 	"devDependencies": {
-		"@wordpress/env": "^11.17.0"
+		"@wordpress/env": "^12.3.0"
+	},
+	"overrides": {
+		"qs": "^6.16.2",
+		"rimraf": "^6.1.4",
+		"ws": "^8.23.1"
 	}
 }
