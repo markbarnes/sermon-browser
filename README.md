@@ -22,7 +22,7 @@ git archive --format=zip --prefix=sermon-browser/ -o sermon-browser.zip HEAD
 
 ## Development
 
-Requires Docker and Node 22.13 or later (wp-env 12 needs it); npm is only used for development (wp-env and the tests), never by the plugin itself.
+Requires Docker and Node 24.18 or later with npm 11.16 or later (what wp-env 12's Playground packages declare); npm is only used for development (wp-env and the tests), never by the plugin itself.
 
 `297ef9f` is the 0.45.22 release (identical to WordPress.org SVN), so `git diff 297ef9f` shows every change since.
 
