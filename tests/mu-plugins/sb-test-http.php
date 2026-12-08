@@ -13,17 +13,32 @@
  *   validated first, as WordPress would, so tests can check that the plugin
  *   refuses private addresses.
  * - Every request is logged in the sb_test_http_log option, which the seed clears.
- * - The update checks an admin page starts (at most once every 12 hours) are
- *   unhooked: WordPress turns a failed HTTPS check into a PHP warning, so the
- *   first run more than 12 hours after the last would fail the debug log tests.
+ * - WordPress's update checks are unhooked, from every hook wp-includes/update.php
+ *   adds them to (admin_init, at most once every 12 hours; the plugins, themes and
+ *   update pages, at most once an hour; and cron, which sb-test-cron.php turns off
+ *   anyway): WordPress turns a failed HTTPS check into a PHP warning, so the first
+ *   run after the throttle had passed would fail the debug log tests.
  *
  * Mapped into wp-content/mu-plugins of the wp-env test site by .wp-env.json.
  */
 
 // wp-includes/update.php hooks these before mu-plugins load.
-remove_action( 'admin_init', '_maybe_update_core' );
-remove_action( 'admin_init', '_maybe_update_plugins' );
-remove_action( 'admin_init', '_maybe_update_themes' );
+foreach ( array(
+	'admin_init'           => array( '_maybe_update_core', '_maybe_update_plugins', '_maybe_update_themes' ),
+	'load-plugins.php'     => array( 'wp_update_plugins' ),
+	'load-themes.php'      => array( 'wp_update_themes' ),
+	'load-update.php'      => array( 'wp_update_plugins', 'wp_update_themes' ),
+	'load-update-core.php' => array( 'wp_update_plugins', 'wp_update_themes' ),
+	'wp_version_check'     => array( 'wp_version_check' ),
+	'wp_update_plugins'    => array( 'wp_update_plugins' ),
+	'wp_update_themes'     => array( 'wp_update_themes' ),
+	'wp_maybe_auto_update' => array( 'wp_maybe_auto_update' ),
+) as $sb_test_hook => $sb_test_callbacks ) {
+	foreach ( $sb_test_callbacks as $sb_test_callback ) {
+		remove_action( $sb_test_hook, $sb_test_callback );
+	}
+}
+unset( $sb_test_hook, $sb_test_callbacks, $sb_test_callback );
 
 add_filter(
 	'pre_http_request',
